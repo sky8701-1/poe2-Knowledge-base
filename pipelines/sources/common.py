@@ -41,3 +41,16 @@ def write_jsonl(path: Path | str, records: list[dict[str, Any]]) -> Path:
         for rec in records:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     return p
+
+
+def read_jsonl(path: Path | str) -> list[dict[str, Any]]:
+    p = Path(path)
+    records: list[dict[str, Any]] = []
+    if not p.exists():
+        return records
+    with p.open(encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                records.append(json.loads(line))
+    return records

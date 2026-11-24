@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
+from app.api.routes import router as v1_router
+
 APP_VERSION = "0.1.0"
 
 app = FastAPI(
@@ -15,6 +17,8 @@ app = FastAPI(
     version=APP_VERSION,
     description="PoE2 knowledge base: versioned entities + mechanics retrieval + cited Q&A.",
 )
+
+app.include_router(v1_router)
 
 
 @app.get("/healthz", tags=["health"])

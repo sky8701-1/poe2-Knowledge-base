@@ -64,6 +64,7 @@ class Poe2DbClient:
         self.session = requests.Session()
         self.session.headers["User-Agent"] = DEFAULT_UA
         self._last_fetch = 0.0
+        self.sources: dict[str, dict] = {}  # source id -> source record
         self.raw_dir.mkdir(parents=True, exist_ok=True)
 
     # -- URL handling -------------------------------------------------------
@@ -86,10 +87,11 @@ class Poe2DbClient:
         return self.raw_dir / f"{self.cache_key(url)}.json"
 
     # -- fetch --------------------------------------------------------------
-    def fetch(self, slug_or_url: str) -> FetchResult:
+    def fetch(self, slug_or_url: str, kind: str = "thirdparty") -> FetchResult:
         url = self.resolve_url(slug_or_url)
         cached = self._read_cache(url)
         if cached is not None:
+            self._record_source(cached, kind)
             return cached
 
         self._throttle()
@@ -107,12 +109,27 @@ class Poe2DbClient:
                     retrieved_at=_now_iso(),
                     cached=False,
                 )
-                self._write_cache(result, data)
+                self._write_cache(result, data, kind)
+                self._record_source(result, kind)
                 return result
             except requests.RequestException as exc:  # pragma: no cover - network
                 last_err = exc
                 time.sleep(min(2.0 * (attempt + 1), 10.0))
         raise RuntimeError(f"failed to fetch {url}: {last_err}")
+
+    def _record_source(self, result: FetchResult, kind: str) -> None:
+        sid = f"source:{result.content_hash}"
+        self.sources.setdefault(
+            sid,
+            {
+                "id": sid,
+                "url": result.url,
+                "kind": kind,
+                "license": None,
+                "retrieved_at": result.retrieved_at,
+                "content_hash": result.content_hash,
+            },
+        )
 
     def _throttle(self) -> None:
         wait = self.min_interval - (time.monotonic() - self._last_fetch)
@@ -143,9 +160,10 @@ class Poe2DbClient:
         except (OSError, ValueError, KeyError):
             return None
 
-    def _write_cache(self, result: FetchResult, data: bytes) -> None:
+    def _write_cache(self, result: FetchResult, data: bytes, kind: str) -> None:
         meta = {
             "url": result.url,
+            "kind": kind,
             "content_hash": result.content_hash,
             "retrieved_at": result.retrieved_at,
         }
