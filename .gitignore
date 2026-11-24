@@ -11,6 +11,7 @@ dist/
 # Env & secrets
 .env
 .env.*
+!.env.example
 
 # Raw snapshots / large data (not distributed in Git)
 data/raw/
