@@ -48,3 +48,13 @@ BASE_ITEM_PAGES: list[tuple[str, str]] = [
 PATCH_NOTE_SLUGS: list[str] = ["Version_0.5.5e"]
 
 UNIQUE_ITEM_SLUG = "Unique_item"
+
+# Core mechanic/keyword pages whose ``og:description`` carries the mechanic prose.
+MECHANIC_SLUGS: list[str] = [
+    "Armour", "Evasion", "Energy_Shield", "Accuracy", "Attributes",
+    "Strength", "Dexterity", "Intelligence",
+    "Ailments", "Ignite", "Bleeding", "Poison", "Shock", "Freeze", "Chill", "Stun",
+    "Critical_Hits", "Damage_Conversion", "Damage_Types", "Leech", "Block", "Charges",
+    "Auras", "Spirit", "Resistances", "Elemental_Resistances", "Chaos_Resistance",
+    "Quality", "Mana", "Life",
+]
