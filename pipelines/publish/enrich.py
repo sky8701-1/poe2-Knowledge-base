@@ -17,7 +17,7 @@ from sqlalchemy.engine import Engine
 from app.db import entity, get_engine
 from pipelines.publish.ingest import import_records
 from pipelines.sources.poe2db import Poe2DbClient
-from pipelines.sources.poe2db_aliases import _zh_name, slug_from_url
+from pipelines.sources.poe2db_aliases import collect_aliases_list
 from pipelines.sources.poe2db_corruption import collect_corruption
 from pipelines.sources.poe2db_details import parse_gem_detail, parse_unique_detail
 from pipelines.sources.common import read_jsonl, write_jsonl
@@ -70,18 +70,6 @@ def _enrich_unique(it: dict[str, Any]) -> dict[str, Any]:
     return i2
 
 
-def _zh_alias(rec: dict[str, Any]) -> dict[str, str] | None:
-    url = rec.get("content", {}).get("url")
-    slug = slug_from_url(url) if url else None
-    if not slug:
-        return None
-    r = _client().fetch(f"https://poe2db.tw/cn/{slug}")
-    zh = _zh_name(r.html)
-    if zh and zh != rec["name"]:
-        return {"entity_id": rec["entity_id"], "alias": zh}
-    return None
-
-
 def _merged_sources() -> list[dict[str, Any]]:
     merged: dict[str, dict[str, Any]] = {}
     with _clients_lock:
@@ -109,8 +97,7 @@ def collect(workers: int = 5) -> None:
     write_jsonl(DATA_DIR / "corruption_mods.jsonl", corruption)
     print(f"corruption_mods: {len(corruption)}")
 
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        aliases = [a for a in ex.map(_zh_alias, gems_full + uniques_full) if a]
+    aliases = collect_aliases_list(Poe2DbClient(min_interval=0.2), get_engine())
     write_jsonl(DATA_DIR / "aliases.jsonl", aliases)
     print(f"aliases: {len(aliases)}")
 
