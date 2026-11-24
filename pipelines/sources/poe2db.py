@@ -71,7 +71,11 @@ class Poe2DbClient:
     def resolve_url(self, slug_or_url: str) -> str:
         if slug_or_url.startswith("http"):
             return slug_or_url
-        return f"{self.base_url}/{slug_or_url.lstrip('/')}"
+        s = slug_or_url.lstrip("/")
+        # Already-prefixed paths like "/us/Contagion" or "/cn/Contagion".
+        if s.startswith(("us/", "cn/")):
+            return f"https://poe2db.tw/{s}"
+        return f"{self.base_url}/{s}"
 
     @staticmethod
     def cache_key(url: str) -> str:
