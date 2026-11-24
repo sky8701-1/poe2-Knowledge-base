@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://poe2-knowledge-engine/schemas/entity.json",
+  "title": "Entity",
+  "type": "object",
+  "required": ["id", "type", "canonical_name"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "跨版本稳定的业务 ID，如 gem:rolling-slam",
+      "pattern": "^[a-z_]+:[a-z0-9._-]+$"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["skill_gem", "support_gem", "spirit_gem", "base_item", "unique_item", "mod", "passive", "ascendancy", "keyword"]
+    },
+    "canonical_name": { "type": "string", "minLength": 1 },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    }
+  }
+}

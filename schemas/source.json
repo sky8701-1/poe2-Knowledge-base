@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://poe2-knowledge-engine/schemas/source.json",
+  "title": "Source",
+  "type": "object",
+  "required": ["id", "url", "kind", "retrieved_at", "content_hash"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^source:[0-9a-f]{64}$",
+      "description": "由 URL + 内容哈希派生"
+    },
+    "url": { "type": "string", "format": "uri" },
+    "kind": { "type": "string", "enum": ["official", "thirdparty", "community", "export"] },
+    "license": { "type": ["string", "null"] },
+    "retrieved_at": { "type": "string", "format": "date-time" },
+    "content_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

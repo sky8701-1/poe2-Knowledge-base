@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://poe2-knowledge-engine/schemas/document.json",
+  "title": "Document",
+  "type": "object",
+  "required": ["id", "slug", "lang", "kind", "game_version", "path", "sha256"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "slug": { "type": "string", "minLength": 1 },
+    "lang": { "type": "string", "enum": ["en", "zh-cn", "zh-tw", "kr", "ru", "ja", "fr", "de", "th", "pt", "es"] },
+    "kind": { "type": "string", "enum": ["mechanic", "patch_note", "guide", "official_announcement"] },
+    "game_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+[a-z]?$" },
+    "path": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "title": { "type": "string" }
+  }
+}

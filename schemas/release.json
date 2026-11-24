@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://poe2-knowledge-engine/schemas/release.json",
+  "title": "Release",
+  "type": "object",
+  "required": ["game_version", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "game_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+[a-z]?$" },
+    "league": { "type": ["string", "null"] },
+    "status": { "type": "string", "enum": ["draft", "candidate", "published", "superseded"] },
+    "index_batch": { "type": ["string", "null"] },
+    "published_at": { "type": ["string", "null"], "format": "date-time" }
+  }
+}

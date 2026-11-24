@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://poe2-knowledge-engine/schemas/document_chunk.json",
+  "title": "DocumentChunk",
+  "type": "object",
+  "required": ["document_id", "ord", "text", "game_version", "source_id"],
+  "additionalProperties": false,
+  "properties": {
+    "document_id": { "type": "string", "minLength": 1 },
+    "ord": { "type": "integer", "minimum": 0 },
+    "heading": { "type": ["string", "null"] },
+    "text": { "type": "string", "minLength": 1 },
+    "game_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+[a-z]?$" },
+    "source_id": { "type": "string", "pattern": "^source:[0-9a-f]{64}$" }
+  }
+}

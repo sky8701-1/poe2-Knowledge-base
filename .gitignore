@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+build/
+dist/
+
+# Env & secrets
+.env
+.env.*
+
+# Raw snapshots / large data (not distributed in Git)
+data/raw/
+data/normalized/
+storage/
+
+# Databases / vectors
+*.db
+*.sqlite3
+*.npz
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+
+# OS
+.DS_Store
