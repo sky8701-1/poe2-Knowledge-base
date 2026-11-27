@@ -1,0 +1,60 @@
+domain,subdomain,poe2db_page,poe2db_count,kb_count,kb_depth,status,priority,note
+gems,skill_gems,Skill_Gems,186 colored / 402 hrefs (header 421),185,"list+detail: description, requirements, properties, partial quality",基本完整,P1,"missing Demon Magus (Meta); other ~216 entries are weapon/ascendancy/monster skills, not gems"
+gems,gem_level_table,Skill_Gems "Level Effect",~40 rows per gem,0,range text only,缺失,P0,"per-level damage/cost/requirements not structured"
+gems,recommended_supports,Skill_Gems "Recommended Support Gems",5-209 per gem,0,-,缺失,P2,"useful for build guidance"
+gems,support_gems,Support_Gems,598 parsed names,598,list+detail,完整,-,name set identical
+gems,spirit_gems,Spirit_Gems,33 names (header 53 incl. variants),33,list+detail,基本完整,-,"34 spirit gems also listed as skill gems (URL duplication)"
+gems,lineage_supports,Lineage_Supports,59 names / 94 refs,59,list+detail,基本完整,P1,"present as support_gem with Lineage tag; drop source missing"
+gems,meta_skill_gems,Meta_Skill_Gem,8 names,7,list,基本完整,P2,"missing Demon Magus"
+items,unique_item,Unique_item,446 names (494 rows incl. 48 Cultivated),434,"name, base type, mod text",基本完整,P0,"14 names missing; 48 Cultivated base variants not modelled"
+items,unique_fields,-,-,-,"missing level req, drop source, flavour text, mod tiers, icon, runeforging",部分,P0,"detail pages have all of these"
+items,cultivated_uniques,Cultivated,48,0,-,缺失,P1,"same unique name on alternate bases"
+items,base_item,31 slot pages,1732 distinct (1751 rows),1732,"name, category, property text, requirements, implicit",基本完整,P1,"19 cross-category duplicate names; 138 without properties, 92 without requirements"
+items,talismans,Talismans,31 + 6 uniques,0,-,缺失,P1,"0.5 equipment slot"
+items,jewels,Jewels,9 bases + 15 uniques,0,-,缺失,P1,"193 jewel mods, 11 corrupt, 32 desecrated"
+items,relics,Relics,7 + 5/6 uniques,0,-,缺失,P2,-
+items,flasks,Flasks,18 + 6 uniques,18 bases only,base stats only,部分,P2,"no flask mods / unique flask detail"
+items,charms,Charms,13 + 12 uniques,35 bases,base stats only,部分,P2,"naming collision with Talismans (poe2db uses Talisman for that slot)"
+items,strongboxes,Strongbox,279 + 171 mods,0,-,缺失,P2,-
+items,hideouts,Hideout,41,0,-,缺失,P2,-
+currency,stackable_currency,Stackable_Currency,145,0,-,缺失,P0,"orbs, essences nested, etc."
+currency,essence,Essence,95,0,-,缺失,P0,-
+currency,runes,Runes,64 (Rune ref 221),0,-,缺失,P0,"0.5 league core system; runeforging recipes also missing"
+currency,omens,Omen,50,0,-,缺失,P1,-
+currency,augments,Augment,313,0,-,缺失,P1,-
+currency,catalysts,Catalysts,26,0,-,缺失,P1,-
+currency,splinters,Splinter,4,0,-,缺失,P2,-
+currency,liquid_emotions,Liquid_Emotions,27 (875 passives),0,-,缺失,P2,-
+maps,waystones,Waystones,16,0,-,缺失,P1,-
+maps,endgame_maps,Waystones "EndGame Maps",174,0,-,缺失,P1,-
+maps,waystone_mods,Waystones Mods,107 (+19 desecrated),0,-,缺失,P1,-
+maps,tablets,Tablet,8 + 9 uniques + 90 tower mods,0,-,缺失,P1,-
+maps,pinnacle_keys,Pinnacle_Keys,10,0,-,缺失,P1,-
+maps,trial_coins,Trial_Coins,5,0,-,缺失,P1,-
+maps,map_fragments,Map_Fragments,12 + 14 device recipes,0,-,缺失,P2,-
+mods,affix_pools,Modifiers,Item 113 / Passive 51 / Map 18 etc.,10 corruption only,"text list only",缺失,P0,"no prefix/suffix, tier, item level, weight"
+mods,corruption_mods,-,unknown (KB has 10),10,text list,部分,P1,"coverage unknown; likely incomplete"
+mods,desecrated_mods,Desecrated_Modifiers,198 + 32 jewel + 19 waystone,0,-,缺失,P1,-
+mods,essence_mods,Essence,95 essences,0,-,缺失,P1,-
+passives,keystones,Keystone,33 + 8 timeless,0,-,缺失,P0,-
+passives,notables,Notable,1193 + 161 timeless,0,-,缺失,P0,-
+passives,passive_points,Passive_skill,206 rows,0,-,缺失,P1,-
+ascendancy,classes,Ascendancy_class,12 classes,0,-,缺失,P0,-
+ascendancy,passives,Ascendancy_class "Ascendancy passives",209,0,-,缺失,P0,-
+mechanics,keywords,Keywords,776,30 markdown docs,"~570 bytes each, 1 chunk each",部分(4%),P0,"no glossary entries, no chunking, no FTS"
+monsters,monsters,Monster,737,0,-,缺失,P1,-
+monsters,monster_mods,Monster,531,0,-,缺失,P2,-
+quests,quests,Quest,124,0,-,缺失,P1,-
+quests,quest_rewards,Quest,50,0,-,缺失,P1,-
+quests,subzones,Quest,69,0,-,缺失,P2,-
+npcs,npcs,NPCs,306 conversations / 309 audio / 46 NPC talk,0,-,缺失,P2,-
+crafting,crafting,Crafting / Reforging_Bench,68 + 93 + 93 + 2 + 2 recipes,0,-,缺失,P1,-
+crafting,runeforging,Unique pages "Unique Runeforging",0-2 per unique,0,-,缺失,P1,"0.5 league mechanic"
+versions,patchnotes,Version_0.5.0 .. 0.5.5e + 1.0.0,12 pages,1 page,1 patch note,严重不足,P0,"history and changes per entity missing"
+versions,league_pages,Runes_of_Aldur / Forbidden_Rites,3+ pages,0,-,缺失,P2,-
+misc,achievements,Achievements,56,0,-,缺失,P3,-
+misc,tips,HelpfulTips,63,0,-,缺失,P3,-
+misc,commands,Commands,52,0,-,缺失,P3,-
+misc,minimap_icons,MinimapIcons,654,0,-,缺失,P3,-
+misc,game_constants,GameConstants,145 + 100 exp levels,0,-,缺失,P3,-
+i18n,chinese_names,CN site,whole site,1235 aliases (gems/uniques only),partial,部分,P1,"no zh names for base items, currency, passives"
