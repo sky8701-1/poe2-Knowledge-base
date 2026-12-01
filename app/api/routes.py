@@ -1,9 +1,10 @@
-"""Versioned query API (phase 2): releases, exact entity lookup, name search."""
+"""Versioned relational query & crafting calculation API (v2)."""
 
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Query
 
+from app.crafting.engine import CraftSimulateRequest, query_mod_pool, simulate_crafting_step
 from app.db import get_engine
 from app.retrieval import sql
 
@@ -43,3 +44,71 @@ def search(
         "game_version": version or sql.current_version(engine),
         "results": results,
     }
+
+
+@router.get("/docs/search")
+def search_docs(
+    q: str = Query(..., min_length=1),
+    version: str | None = Query(None),
+    kind: str | None = Query(None, description="mechanic | patch_note"),
+    limit: int = Query(10, ge=1, le=50),
+) -> dict:
+    engine = get_engine()
+    results = sql.search_documents(engine, q, version, kind, limit)
+    return {
+        "query": q,
+        "game_version": version or sql.current_version(engine),
+        "results": results,
+    }
+
+
+@router.get("/crafting/mod-pool")
+def crafting_mod_pool(
+    base_item: str | None = Query(
+        None, description="Base item entity_id or slug, e.g. 'withered_wand'"
+    ),
+    item_class: str | None = Query(
+        None, description="Fallback item class if base_item omitted, e.g. 'wand'"
+    ),
+    attr_archetype: str = Query("none", description="none | str | dex | int | str_int | ..."),
+    ilvl: int = Query(82, ge=1, le=100),
+    min_mod_ilvl: int = Query(1, ge=1, le=100),
+    domain: str = Query("item"),
+    affix_type: str | None = Query(
+        None,
+        description="prefix | suffix | corrupted_implicit | desecrated_prefix | desecrated_suffix",
+    ),
+    tags: str | None = Query(
+        None, description="Comma-separated mod tags filter, e.g. 'caster,lightning'"
+    ),
+    exclude_groups: str | None = Query(
+        None, description="Comma-separated already-present mod_group IDs"
+    ),
+    version: str | None = Query(None),
+) -> dict:
+    req_tags = [t.strip() for t in tags.split(",") if t.strip()] if tags else None
+    excl = [g.strip() for g in exclude_groups.split(",") if g.strip()] if exclude_groups else None
+    try:
+        return query_mod_pool(
+            get_engine(),
+            base_item_id=base_item,
+            item_class=item_class,
+            attr_archetype=attr_archetype,
+            ilvl=ilvl,
+            min_mod_ilvl=min_mod_ilvl,
+            domain=domain,
+            affix_type=affix_type,
+            required_any_tags=req_tags,
+            excluded_groups=excl,
+            game_version=version,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/crafting/simulate-step")
+def crafting_simulate_step(req: CraftSimulateRequest) -> dict:
+    try:
+        return simulate_crafting_step(get_engine(), req)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

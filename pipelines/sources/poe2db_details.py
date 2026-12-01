@@ -17,12 +17,12 @@ from typing import Any
 
 from bs4 import BeautifulSoup
 
-from .common import build_entity_record, read_jsonl, write_jsonl
+from .common import read_jsonl
 from .constants import GAME_VERSION
-from .poe2db import FetchResult, Poe2DbClient
+from .poe2db import Poe2DbClient
 
 _BRACKET_RE = re.compile(r"\[|\]")
-_MTX_RE = re.compile(r"\bbecomes?\b", re.I)
+_MTX_RE = re.compile(r"\bbecomes?\b", re.IGNORECASE)
 
 
 def _is_internal(text: str) -> bool:
@@ -56,7 +56,9 @@ def _is_summary_prop(t: str) -> bool:
         return False
     if t.startswith("Cost:") and "(" not in t:  # MTX bare "Cost: 90"
         return False
-    return bool(re.match(r"^(Level|Cost|Cast Time|Tier|Cooldown|Attack|Reservation)\b", t))
+    return bool(
+        re.match(r"^(Level|Cost|Cast Time|Critical|Tier|Cooldown|Attack|Reservation)\b", t)
+    )
 
 
 def _requirements_text(soup: BeautifulSoup) -> str | None:
@@ -116,8 +118,6 @@ def parse_unique_detail(html: str) -> dict[str, Any]:
     ]
     return {"implicit_mods": implicit, "explicit_mods": explicit}
 
-
-# -- collectors ---------------------------------------------------------------
 
 def collect_gem_details(
     client: Poe2DbClient,

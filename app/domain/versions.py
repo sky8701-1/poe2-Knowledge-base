@@ -20,7 +20,7 @@ class VersionError(ValueError):
 class GameVersion:
     """An orderable, hashable game version."""
 
-    __slots__ = ("major", "minor", "patch", "letter", "raw")
+    __slots__ = ("letter", "major", "minor", "patch", "raw")
 
     def __init__(self, raw: str) -> None:
         m = _VERSION_RE.match(raw)
