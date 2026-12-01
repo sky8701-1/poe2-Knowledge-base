@@ -10,7 +10,7 @@ PoE2 结构化知识库与做装词缀引擎（v2）：基于强类型关系表�
 
 - **原始层**：`data/raw/`（不入 Git）——页面 HTML 快照、抓取时间与内容哈希
 - **规范层**：`pipelines/models/` Pydantic v2 强类型行契约；`knowledge/` 机制与补丁 Markdown
-- **服务层**：SQLAlchemy Core 强类型关系表（23 张表，原生支持 PostgreSQL 并兼容 SQLite 本地开发）+ 文档切片检索
+- **服务层**：SQLAlchemy Core 强类型关系表（23 张表，面向 PostgreSQL 构建）+ 文档切片检索
 - **应用层**：FastAPI 查询与做装计算引擎（`app/crafting/` + `app/api/`）；`pke` 命令行数据管道
 
 ## 目录
@@ -26,7 +26,7 @@ tests/          # 单元与端到端集成测试
 data/           # raw / normalized（不入 Git）
 ```
 
-> 完整的项目工程构成、模块职责、23 张关系表映射与做装引擎内部机制详见 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**。
+> 完整的项目工程构成、模块职责、23 张关系表映射与做装引擎内部机制详见 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**；AI 协作与研发约束见 **[AGENTS.md](AGENTS.md)**。
 
 ## 快速开始
 
@@ -42,7 +42,8 @@ pke collect poe2db --phase A --include-aliases
 # 2. 强类型校验
 pke validate --data-dir data/normalized/v2
 
-# 3. 批量幂等发布入库并激活版本（开发态可用 SQLite：设置 DATABASE_URL=sqlite:///data/poe2.sqlite3 并加 --init-db）
+# 3. 数据库迁移并批量幂等发布入库、激活版本（需配置 DATABASE_URL 指向 PostgreSQL）
+alembic upgrade head
 pke publish --data-dir data/normalized/v2 --version 0.5.5e --league "Runes of Aldur" --activate
 
 # 4. 启动 API 服务

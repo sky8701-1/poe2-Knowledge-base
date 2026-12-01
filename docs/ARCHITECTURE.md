@@ -18,7 +18,7 @@
 | **Web / API 框架** | `FastAPI >= 0.110` + `uvicorn[standard]` |
 | **数据校验契约** | `Pydantic >= 2.6`（全链路 JSONL 序列化与 API 入参校验） |
 | **数据库与迁移** | `SQLAlchemy >= 2.0`（**Core 模式**，不使用 ORM Session）+ `Alembic >= 1.13` |
-| **双数据库方言兼容** | 生产/完整态使用 **PostgreSQL**（`psycopg` v3，支持原生 `ARRAY`、`GIN`、`tsvector` 全文检索）；本地开发与单测无缝降级 **SQLite**（数组自动回退为 `JSON`） |
+| **数据库方言策略** | **PostgreSQL 单方言**（`psycopg` v3，原生使用 `ARRAY`、`GIN`、`tsvector` 全文检索；早期残存的 SQLite 兼容回退层处于渐进移除期） |
 | **抓取与解析** | `requests` + `beautifulsoup4`（带本地磁盘 HTML 快照缓存与请求限速） |
 | **CLI 入口** | `pke`（映射至 `pipelines.cli:main`） |
 | **代码质量与测试** | `ruff`（行宽 100，目标 `py311`）+ `pytest` / `pytest-cov` |
@@ -121,7 +121,7 @@ flowchart LR
         MD --> ING
     end
 
-    subgraph Storage["3. 关系数据库 (PostgreSQL / SQLite)"]
+    subgraph Storage["3. 关系数据库 (PostgreSQL)"]
         DB[("23 张强类型表\n+ release_state 单行切版指针")]
         ING -- "原子激活版本" --> DB
     end
@@ -144,7 +144,7 @@ flowchart LR
 
 ## 4. 数据库 23 张表全景映射（`app/db.py`）
 
-代码中 `app.db.metadata` 共定义了 **23 张表**，分为三大模块。跨方言兼容类型通过 `with_variant` 实现：`TextArray` / `FloatArray` 在 PostgreSQL 下使用原生 `ARRAY`（配合 `GIN` 索引），在 SQLite 下自动映射为 `JSON`。
+代码中 `app.db.metadata` 共定义了 **23 张表**，分为三大模块。目标运行库统一为 **PostgreSQL**（使用原生 `ARRAY`、`GIN` 与 `tsvector`；代码中现存的 `with_variant` SQLite 回退胶水仅作过渡期遗留，新增表与查询不再兼容 SQLite）。
 
 ### 4.1 模块一：目录主干、版本溯源与文档切片（8 张）
 
@@ -223,18 +223,12 @@ python -m venv .venv
 pip install -e ".[dev]"
 ```
 
-### 6.2 数据库配置（SQLite 快速开发 vs PostgreSQL 生产态）
-- **本地零依赖开发（SQLite）**：
-  ```powershell
-  $env:DATABASE_URL = "sqlite:///data/poe2.sqlite3"
-  # 首次发布加 --init-db 自动建齐 23 张表
-  pke publish --version 0.5.5e --league "Runes of Aldur" --init-db --activate
-  ```
-- **PostgreSQL 标准环境**：
-  复制 `.env.example` 配置连接串（默认 `postgresql+psycopg://poe2_rw:poe2_rw_dev@127.0.0.1:5432/poe2`），执行迁移：
-  ```powershell
-  alembic upgrade head
-  ```
+### 6.2 数据库配置（PostgreSQL）
+复制 `.env.example` 为 `.env` 并配置连接串（默认 `postgresql+psycopg://poe2_rw:poe2_rw_dev@127.0.0.1:5432/poe2`），执行迁移：
+```powershell
+alembic upgrade head
+```
+> 注：项目已确立为 PostgreSQL 单方言演进策略（详见根目录 [AGENTS.md](../AGENTS.md)），后续新增查询与迁移不再维护 SQLite 兼容分支。
 
 ### 6.3 `pke` 数据管道常用命令
 ```powershell
